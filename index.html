@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔢 Matematica in Colonna</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{-webkit-box-sizing:border-box;box-sizing:border-box;margin:0;padding:0}
+input,select{-webkit-appearance:none;-moz-appearance:none;appearance:none;border-radius:10px}
+button{-webkit-appearance:none;cursor:pointer}
+:root{
+  --orange:#FF6B35;--blue:#4ECDC4;--purple:#A855F7;
+  --green:#22C55E;--red:#EF4444;--yellow:#FFD93D;
+  --bg:#FFF8E7;--card:#fff;--text:#1E293B;
+  --shadow:0 8px 32px rgba(0,0,0,.12);--cell:52px;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;color:var(--text);
+  background-image:radial-gradient(circle at 10% 20%,rgba(78,205,196,.15) 0%,transparent 40%),
+  radial-gradient(circle at 90% 80%,rgba(168,85,247,.15) 0%,transparent 40%);}
+header{background:-webkit-linear-gradient(135deg,var(--orange),var(--purple));
+  background:linear-gradient(135deg,var(--orange),var(--purple));
+  color:white;text-align:center;padding:28px 16px 38px;}
+header h1{font-family:'Fredoka One',cursive;font-size:clamp(1.8rem,5vw,3rem);
+  text-shadow:3px 3px 0 rgba(0,0,0,.2);
+  -webkit-animation:bounce 2.5s ease-in-out infinite;animation:bounce 2.5s ease-in-out infinite;}
+header p{font-size:1rem;opacity:.9;margin-top:6px;font-weight:700}
+.nav-tabs{display:-webkit-flex;display:flex;background:#fff;border-bottom:3px solid #E2E8F0;
+  position:-webkit-sticky;position:sticky;top:0;z-index:100;
+  -webkit-box-shadow:0 2px 8px rgba(0,0,0,.08);box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.nav-tab{-webkit-flex:1;flex:1;padding:14px 8px;border:none;background:none;
+  font-family:'Fredoka One',cursive;font-size:1rem;color:#64748B;
+  border-bottom:4px solid transparent;margin-bottom:-3px;
+  -webkit-transition:all .2s;transition:all .2s;}
+.nav-tab.active{color:var(--orange);border-bottom-color:var(--orange)}
+.page{display:none}.page.active{display:block}
+.container{max-width:940px;margin:0 auto;padding:28px 16px 80px}
+.card{background:var(--card);border-radius:20px;padding:22px;
+  -webkit-box-shadow:var(--shadow);box-shadow:var(--shadow);
+  margin-bottom:18px;border:3px solid transparent;
+  -webkit-transition:border-color .3s;transition:border-color .3s;}
+.card.active{border-color:var(--blue)}
+.card-title{font-family:'Fredoka One',cursive;font-size:1.3rem;color:var(--orange);
+  margin-bottom:14px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:8px;}
+.card-title .ico{font-size:1.6rem;-webkit-animation:spin 4s linear infinite;animation:spin 4s linear infinite;}
+.method-bar{display:-webkit-flex;display:flex;margin-bottom:12px;border-radius:14px;overflow:hidden;border:3px solid #E2E8F0;}
+.method-btn{-webkit-flex:1;flex:1;padding:11px 8px;border:none;background:white;
+  font-family:'Fredoka One',cursive;font-size:1rem;
+  -webkit-transition:all .2s;transition:all .2s;
+  display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+  -webkit-justify-content:center;justify-content:center;gap:6px;}
+.method-btn:not(:last-child){border-right:2px solid #E2E8F0}
+.method-btn.selected{background:-webkit-linear-gradient(135deg,var(--blue),var(--purple));
+  background:linear-gradient(135deg,var(--blue),var(--purple));color:white;}
+.method-info{background:-webkit-linear-gradient(135deg,#F0F9FF,#FAF5FF);
+  background:linear-gradient(135deg,#F0F9FF,#FAF5FF);
+  border:2px solid #C7D2FE;border-radius:12px;
+  padding:9px 13px;margin-bottom:14px;font-size:.88rem;font-weight:700;color:#4338CA;line-height:1.6;}
+.op-selector{display:-webkit-flex;display:flex;gap:7px;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-bottom:16px}
+.op-btn{-webkit-flex:1;flex:1;min-width:75px;padding:10px 4px;
+  border:3px solid #E2E8F0;border-radius:13px;background:white;
+  font-family:'Fredoka One',cursive;font-size:1rem;
+  -webkit-transition:all .2s;transition:all .2s;text-align:center;}
+.op-btn.selected{background:var(--orange);color:white;border-color:var(--orange)}
+/* ── decimal flag row ── */
+.dec-flag-row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+  gap:10px;margin:10px 0 4px;padding:9px 13px;
+  background:#FFF7ED;border:2px solid #FED7AA;border-radius:12px;
+  font-family:'Nunito',sans-serif;font-size:.92rem;font-weight:700;color:#92400E;}
+.dec-flag-row label{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:7px;cursor:pointer;}
+/* custom checkbox */
+.flag-cb{width:22px;height:22px;border:2px solid #F97316;border-radius:6px;
+  background:white;-webkit-appearance:none;-moz-appearance:none;appearance:none;
+  display:inline-block;vertical-align:middle;position:relative;cursor:pointer;flex-shrink:0;}
+.flag-cb:checked{background:var(--orange);border-color:var(--orange);}
+.flag-cb:checked::after{content:'✓';position:absolute;top:50%;left:50%;
+  -webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);
+  color:white;font-size:.9rem;font-weight:900;}
+.dec-selectors{display:-webkit-flex;display:flex;gap:8px;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:6px;}
+.dec-sel-group{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:5px;
+  font-size:.85rem;font-weight:700;color:#92400E;}
+.dec-sel-group select{padding:5px 8px;border:2px solid #FED7AA;border-radius:8px;
+  font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:700;
+  background:#FFF7ED;color:#92400E;cursor:pointer;}
+.inputs-row{display:-webkit-flex;display:flex;gap:10px;-webkit-align-items:flex-end;align-items:flex-end;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.input-group{-webkit-flex:1;flex:1;min-width:120px}
+.input-group label{display:block;font-weight:800;font-size:.86rem;margin-bottom:4px;color:var(--purple)}
+.input-group input{width:100%;padding:9px 11px;border:3px solid #CBD5E1;border-radius:12px;
+  font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:700;
+  outline:none;-webkit-transition:border-color .2s;transition:border-color .2s;
+  text-align:center;background:#fff;color:var(--text);}
+.input-group input:focus{border-color:var(--blue)}
+.btn{padding:10px 18px;border:none;border-radius:12px;
+  font-family:'Fredoka One',cursive;font-size:.98rem;
+  -webkit-transition:all .2s;transition:all .2s;
+  display:-webkit-inline-flex;display:inline-flex;-webkit-align-items:center;align-items:center;gap:6px;
+  -webkit-box-shadow:0 3px 10px rgba(0,0,0,.15);box-shadow:0 3px 10px rgba(0,0,0,.15);}
+.btn:hover{-webkit-transform:translateY(-2px);transform:translateY(-2px)}
+.btn:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.btn-primary{background:var(--orange);color:white}
+.btn-green{background:var(--green);color:white}
+.btn-blue{background:var(--blue);color:white}
+.btn-gray{background:#F1F5F9;color:var(--text)}
+.btn-row{display:-webkit-flex;display:flex;gap:9px;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:12px}
+.hint-btn{background:none;border:2px dashed var(--orange);color:var(--orange);
+  padding:8px 13px;border-radius:10px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;}
+.hint-btn:hover{background:#FFF7ED}
+.hint-btn:disabled{opacity:.4;cursor:default;-webkit-transform:none;transform:none}
+/* hint counter badge */
+.hint-badge{display:inline-block;background:#FED7AA;color:#92400E;
+  border-radius:99px;padding:1px 7px;font-size:.78rem;font-weight:900;margin-left:3px;}
+#operation-area{display:none}
+.progress-bar-wrap{background:#E2E8F0;border-radius:99px;height:10px;margin:8px 0;overflow:hidden}
+.progress-bar{height:100%;border-radius:99px;
+  background:-webkit-linear-gradient(90deg,var(--blue),var(--purple));
+  background:linear-gradient(90deg,var(--blue),var(--purple));
+  -webkit-transition:width .5s;transition:width .5s;}
+.progress-label{text-align:right;font-size:.86rem;font-weight:800;color:var(--purple)}
+.method-tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;
+  font-weight:800;margin-left:7px;
+  background:-webkit-linear-gradient(135deg,var(--blue),var(--purple));
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  color:white;vertical-align:middle;}
+.explanation-box{background:-webkit-linear-gradient(135deg,#EFF6FF,#F0FDF4);
+  background:linear-gradient(135deg,#EFF6FF,#F0FDF4);
+  border:3px solid var(--blue);border-radius:14px;
+  padding:11px 15px;margin:10px 0;font-size:.98rem;font-weight:700;
+  line-height:1.6;min-height:50px;
+  -webkit-transition:opacity .22s,-webkit-transform .22s;transition:opacity .22s,transform .22s;}
+.step-num{display:inline-block;background:var(--orange);color:white;
+  border-radius:50%;width:23px;height:23px;line-height:23px;
+  text-align:center;font-family:'Fredoka One',cursive;margin-right:4px;}
+.carry-badge{display:inline-block;background:var(--red);color:white;
+  border-radius:6px;padding:0 6px;font-size:.8rem;font-weight:800;margin:0 2px;}
+/* ══ COLUMN TABLE ══ */
+.col-wrap{display:-webkit-flex;display:flex;-webkit-justify-content:flex-end;justify-content:flex-end;
+  margin:16px 0;overflow-x:auto;padding-right:4px;}
+.col-wrap-inner{display:inline-block}
+.col-table{border-collapse:separate;border-spacing:0;font-family:'Fredoka One',cursive;font-size:1.75rem}
+.col-table td{width:var(--cell);height:52px;text-align:center;vertical-align:middle;padding:0}
+.col-table td.op-col{width:38px;color:var(--orange);font-size:1.75rem;text-align:center}
+.col-table td.comma-col{width:16px;font-size:1.75rem;color:var(--text);padding:0 1px}
+.col-table tr.sep td{border-top:4px solid #1E293B}
+.col-inp{width:44px;height:46px;border:3px solid #CBD5E1;border-radius:10px;
+  font-family:'Fredoka One',cursive;font-size:1.55rem;text-align:center;
+  outline:none;background:#F8FAFC;-webkit-transition:all .2s;transition:all .2s;
+  display:block;margin:0 auto;color:var(--text);}
+.col-inp.active{border-color:var(--blue);background:#EFF6FF}
+.col-inp.correct{border-color:var(--green);background:#DCFCE7;-webkit-animation:pop .35s;animation:pop .35s}
+.col-inp.wrong{border-color:var(--red);background:#FEE2E2;-webkit-animation:shake .4s;animation:shake .4s}
+.col-inp.done{border-color:var(--green);background:#F0FDF4;opacity:.95}
+.col-inp:disabled{cursor:default}
+.carry-inp{width:28px;height:26px;border:2px dashed #ECA5A5;border-radius:6px;
+  font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:900;text-align:center;
+  outline:none;background:#FFF9F9;-webkit-transition:all .2s;transition:all .2s;
+  display:block;margin:0 auto;color:var(--red);}
+.carry-inp::-webkit-input-placeholder{color:#DDD;font-size:.6rem}
+.carry-inp::placeholder{color:#DDD;font-size:.6rem}
+.carry-inp:disabled{cursor:default;opacity:.5}
+.carry-inp.ch{color:#0369a1;border-color:#93C5FD;background:#F0F8FF}
+.carry-inp.active{border:2px solid var(--red);background:#FEF2F2;opacity:1;
+  -webkit-box-shadow:0 0 0 3px rgba(239,68,68,.25);box-shadow:0 0 0 3px rgba(239,68,68,.25);
+  -webkit-animation:pulseRed 1s infinite;animation:pulseRed 1s infinite;}
+.carry-inp.ch.active{border:2px solid #3B82F6;background:#DBEAFE;opacity:1;
+  -webkit-animation:pulseBlue 1s infinite;animation:pulseBlue 1s infinite;}
+.carry-inp.correct{border:2px solid var(--green);background:#DCFCE7;opacity:1;-webkit-animation:pop .3s;animation:pop .3s}
+.carry-inp.wrong{border:2px solid var(--red);background:#FEE2E2;-webkit-animation:shake .4s;animation:shake .4s}
+.carry-inp.done{border:2px solid var(--green);background:#F0FDF4;opacity:1;cursor:default}
+.col-table td.carry-row-cell{height:30px;vertical-align:middle}
+/* zero-pad in colonna decimale (cifra aggiunta come 0) */
+.col-table td.zero-pad{color:#CBD5E1;font-size:1.4rem}
+/* ══ DIVISION ══ */
+.dv-cell{display:inline-block;width:var(--cell);height:var(--cell);
+  line-height:var(--cell);text-align:center;vertical-align:middle;
+  font-family:'Fredoka One',cursive;font-size:1.75rem;}
+.dv-cell.hl{background:#FEF9C3;border-radius:8px;}
+@-webkit-keyframes bringDown{from{opacity:0;-webkit-transform:translateY(-12px);transform:translateY(-12px)}to{opacity:1;-webkit-transform:translateY(0);transform:translateY(0)}}
+@keyframes bringDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+.dv-cell.bring{-webkit-animation:bringDown .35s ease;animation:bringDown .35s ease;color:var(--orange);font-weight:900}
+.dv-row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.div-inp{width:44px;height:46px;border:3px solid #CBD5E1;border-radius:10px;
+  font-family:'Fredoka One',cursive;font-size:1.55rem;text-align:center;
+  outline:none;background:#F8FAFC;-webkit-transition:all .2s;transition:all .2s;color:var(--text);}
+.div-inp.active{border-color:var(--blue);background:#EFF6FF}
+.div-inp.correct{border-color:var(--green);background:#DCFCE7;-webkit-animation:pop .35s;animation:pop .35s}
+.div-inp.wrong{border-color:var(--red);background:#FEE2E2;-webkit-animation:shake .4s;animation:shake .4s}
+.div-inp.done{border-color:var(--green);background:#F0FDF4;opacity:.95}
+/* division sub-area: rows are DOM-built with exact px widths */
+#div-sub-area{overflow:visible}
+.success-banner{display:none;
+  background:-webkit-linear-gradient(135deg,var(--green),#16A34A);
+  background:linear-gradient(135deg,var(--green),#16A34A);
+  color:white;border-radius:18px;padding:20px;text-align:center;
+  -webkit-animation:fadeIn .5s;animation:fadeIn .5s;}
+.success-banner h2{font-family:'Fredoka One',cursive;font-size:1.8rem;margin-bottom:7px}
+.success-banner p{font-size:1rem;font-weight:700}
+.error-msg{color:var(--red);font-weight:800;margin-top:7px;display:none;font-size:.92rem}
+/* ══ CONVERSIONI ══ */
+.conv-tabs{display:-webkit-flex;display:flex;gap:7px;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-bottom:18px}
+.conv-tab{padding:8px 14px;border:3px solid #E2E8F0;border-radius:11px;
+  background:white;font-family:'Fredoka One',cursive;font-size:.95rem;
+  -webkit-transition:all .2s;transition:all .2s;}
+.conv-tab.sel{background:var(--purple);color:white;border-color:var(--purple)}
+.conv-panel{display:none}.conv-panel.active{display:block}
+.conv-grid{display:-webkit-flex;display:flex;gap:11px;-webkit-flex-wrap:wrap;flex-wrap:wrap;}
+.conv-box{background:-webkit-linear-gradient(135deg,#F8FAFF,#FFF8FF);
+  background:linear-gradient(135deg,#F8FAFF,#FFF8FF);
+  border:2px solid #E0D7FF;border-radius:13px;padding:13px 15px;
+  -webkit-flex:1;flex:1;min-width:190px;}
+.conv-box h4{font-family:'Fredoka One',cursive;font-size:1.05rem;color:var(--purple);margin-bottom:9px}
+.conv-row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:7px;margin-bottom:7px;}
+.conv-inp{width:100%;padding:8px 9px;border:2px solid #CBD5E1;border-radius:10px;
+  font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:700;
+  text-align:right;outline:none;background:#fff;color:var(--text);
+  -webkit-transition:border-color .2s;transition:border-color .2s;}
+.conv-inp:focus{border-color:var(--purple)}
+.conv-table-wrap{overflow-x:auto;margin-top:14px}
+.conv-table{width:100%;border-collapse:collapse;font-size:.88rem;font-family:'Nunito',sans-serif;font-weight:700;}
+.conv-table th{background:var(--purple);color:white;padding:7px 9px;
+  font-family:'Fredoka One',cursive;font-size:.92rem;text-align:center;}
+.conv-table td{padding:6px 9px;text-align:center;border-bottom:1px solid #E2E8F0;}
+.conv-table tr:nth-child(even){background:#F8F5FF}
+.conv-table td:first-child{font-weight:800;color:var(--purple)}
+@-webkit-keyframes bounce{0%,100%{-webkit-transform:translateY(0);transform:translateY(0)}50%{-webkit-transform:translateY(-7px);transform:translateY(-7px)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@-webkit-keyframes spin{0%,90%,100%{-webkit-transform:rotate(0);transform:rotate(0)}45%{-webkit-transform:rotate(360deg);transform:rotate(360deg)}}
+@keyframes spin{0%,90%,100%{transform:rotate(0)}45%{transform:rotate(360deg)}}
+@-webkit-keyframes pop{0%,100%{-webkit-transform:scale(1);transform:scale(1)}50%{-webkit-transform:scale(1.2);transform:scale(1.2)}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@-webkit-keyframes shake{0%,100%{-webkit-transform:translateX(0);transform:translateX(0)}25%{-webkit-transform:translateX(-6px);transform:translateX(-6px)}75%{-webkit-transform:translateX(6px);transform:translateX(6px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@-webkit-keyframes fadeIn{from{opacity:0;-webkit-transform:scale(.9);transform:scale(.9)}to{opacity:1;-webkit-transform:scale(1);transform:scale(1)}}
+@keyframes fadeIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@-webkit-keyframes pulseRed{0%,100%{-webkit-box-shadow:0 0 0 3px rgba(239,68,68,.25);box-shadow:0 0 0 3px rgba(239,68,68,.25)}50%{-webkit-box-shadow:0 0 0 5px rgba(239,68,68,.45);box-shadow:0 0 0 5px rgba(239,68,68,.45)}}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 3px rgba(239,68,68,.25)}50%{box-shadow:0 0 0 5px rgba(239,68,68,.45)}}
+@-webkit-keyframes pulseBlue{0%,100%{-webkit-box-shadow:0 0 0 3px rgba(59,130,246,.25);box-shadow:0 0 0 3px rgba(59,130,246,.25)}50%{-webkit-box-shadow:0 0 0 5px rgba(59,130,246,.45);box-shadow:0 0 0 5px rgba(59,130,246,.45)}}
+@keyframes pulseBlue{0%,100%{box-shadow:0 0 0 3px rgba(59,130,246,.25)}50%{box-shadow:0 0 0 5px rgba(59,130,246,.45)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔢 Matematica in Colonna</h1>
+  <p>Impara le operazioni e le conversioni — passo dopo passo!</p>
+</header>
+<nav class="nav-tabs">
+  <button class="nav-tab active" onclick="showPage('pg-op')">🧮 Operazioni</button>
+  <button class="nav-tab"        onclick="showPage('pg-conv')">📏 Conversioni</button>
+</nav>
+
+<!-- ═══ PAGE: OPERAZIONI ═══ -->
+<div id="pg-op" class="page active">
+<div class="container">
+<div class="card active" id="setup-card">
+  <div class="card-title"><span class="ico">⚙️</span> Impostazioni</div>
+  <div style="font-weight:800;font-size:.88rem;color:var(--purple);margin-bottom:6px">📐 Metodo:</div>
+  <div class="method-bar">
+    <button class="method-btn selected" onclick="selMethod('it')" id="m-it">🇮🇹 Italiano</button>
+    <button class="method-btn"          onclick="selMethod('ch')" id="m-ch">🇨🇭 Svizzero</button>
+  </div>
+  <div class="method-info" id="method-info"></div>
+  <div style="font-weight:800;font-size:.88rem;color:var(--purple);margin-bottom:6px">🔣 Operazione:</div>
+  <div class="op-selector">
+    <button class="op-btn selected" onclick="selOp('add')" id="op-add">➕ Add.</button>
+    <button class="op-btn"          onclick="selOp('sub')" id="op-sub">➖ Sot.</button>
+    <button class="op-btn"          onclick="selOp('mul')" id="op-mul">✖️ Mol.</button>
+    <button class="op-btn"          onclick="selOp('div')" id="op-div">➗ Div.</button>
+  </div>
+
+  <!-- ── flag decimali ── -->
+  <div id="dec-flag-wrap" class="dec-flag-row">
+    <label><input type="checkbox" class="flag-cb" id="use-decimals" onchange="onDecFlagChange()"> Con la virgola (decimali)</label>
+    <div id="dec-selectors" class="dec-selectors" style="display:none">
+      <div class="dec-sel-group">
+        <span id="lbl-dec1">N1 dec:</span>
+        <select id="dec1" onchange="generateRandom()">
+          <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option>
+        </select>
+      </div>
+      <div class="dec-sel-group">
+        <span id="lbl-dec2">N2 dec:</span>
+        <select id="dec2" onchange="generateRandom()">
+          <option value="0">0</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="inputs-row" style="margin-top:10px">
+    <div class="input-group"><label id="lbl1">Primo numero</label><input type="text" id="num1" placeholder="es. 348" inputmode="decimal"></div>
+    <div class="input-group"><label id="lbl2">Secondo numero</label><input type="text" id="num2" placeholder="es. 4" inputmode="decimal"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="startExercise()">▶️ Inizia!</button>
+    <button class="btn btn-blue"    onclick="generateRandom()">🎲 Casuali</button>
+  </div>
+  <div class="error-msg" id="error-msg"></div>
+</div>
+
+<div class="card" id="operation-area">
+  <div class="card-title"><span class="ico">🧮</span> Esegui <span class="method-tag" id="op-method-tag"></span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="pbar" style="width:0%"></div></div>
+  <div class="progress-label" id="plabel">Passo 0 di 0</div>
+  <div class="explanation-box" id="explanation">Pronto? Inizia! 👉</div>
+  <div id="col-area"></div>
+  <div id="success-banner" class="success-banner">
+    <h2>🎉 Bravissimo/a!</h2><p id="success-msg"></p><br>
+    <button class="btn btn-primary" onclick="resetAll()" style="margin:0 auto">🔄 Nuova</button>
+  </div>
+  <div id="action-btns" class="btn-row">
+    <button class="btn btn-green" onclick="checkStep()">✅ Controlla</button>
+    <button class="hint-btn" id="hint-btn" onclick="showHint()" disabled>
+      💡 Aiuto <span class="hint-badge" id="hint-badge">2</span>
+    </button>
+    <button class="btn btn-gray"  onclick="resetAll()">🔄 Ricomincia</button>
+  </div>
+</div>
+</div>
+</div><!-- /pg-op -->
+
+<!-- ═══ PAGE: CONVERSIONI ═══ -->
+<div id="pg-conv" class="page">
+<div class="container">
+<div class="card">
+  <div class="card-title"><span class="ico">📏</span> Conversioni di misura</div>
+  <div class="conv-tabs">
+    <button class="conv-tab sel" onclick="selConv('dist')">📏 Distanze</button>
+    <button class="conv-tab"     onclick="selConv('mass')">⚖️ Massa</button>
+    <button class="conv-tab"     onclick="selConv('vol')">💧 Volume</button>
+    <button class="conv-tab"     onclick="selConv('time')">⏱️ Tempo</button>
+  </div>
+  <!-- DISTANZE -->
+  <div id="conv-dist" class="conv-panel active">
+    <div class="conv-grid">
+      <div class="conv-box">
+        <h4>📐 Converti distanza</h4>
+        <div class="conv-row">
+          <input class="conv-inp" id="d-val" type="number" placeholder="0" oninput="convDist()" min="0" style="flex:1">
+          <select id="d-from" onchange="convDist()" style="padding:7px 8px;border:2px solid #CBD5E1;border-radius:9px;font-family:'Fredoka One',cursive;font-size:.92rem;background:#fff;color:var(--text)">
+            <option value="km">km</option><option value="hm">hm</option><option value="dam">dam</option>
+            <option value="m" selected>m</option><option value="dm">dm</option><option value="cm">cm</option><option value="mm">mm</option>
+          </select>
+        </div>
+        <div id="d-results" style="margin-top:10px"></div>
+      </div>
+      <div class="conv-box">
+        <h4>📊 Tabella</h4>
+        <div class="conv-table-wrap">
+        <table class="conv-table">
+          <tr><th>Unità</th><th>Simbolo</th><th>= ? metri</th></tr>
+          <tr><td>Chilometro</td><td>km</td><td>1 000</td></tr>
+          <tr><td>Ettometro</td><td>hm</td><td>100</td></tr>
+          <tr><td>Decametro</td><td>dam</td><td>10</td></tr>
+          <tr><td>Metro</td><td>m</td><td>1</td></tr>
+          <tr><td>Decimetro</td><td>dm</td><td>0,1</td></tr>
+          <tr><td>Centimetro</td><td>cm</td><td>0,01</td></tr>
+          <tr><td>Millimetro</td><td>mm</td><td>0,001</td></tr>
+        </table>
+        </div>
+        <div style="margin-top:10px;padding:9px;background:#FFF8E7;border-radius:9px;font-size:.86rem;font-weight:700;color:#92400E">
+          💡 Ogni gradino → destra ÷10, sinistra ×10
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- MASSA -->
+  <div id="conv-mass" class="conv-panel">
+    <div class="conv-grid">
+      <div class="conv-box">
+        <h4>⚖️ Converti massa</h4>
+        <div class="conv-row">
+          <input class="conv-inp" id="m-val" type="number" placeholder="0" oninput="convMass()" min="0" style="flex:1">
+          <select id="m-from" onchange="convMass()" style="padding:7px 8px;border:2px solid #CBD5E1;border-radius:9px;font-family:'Fredoka One',cursive;font-size:.92rem;background:#fff;color:var(--text)">
+            <option value="t">t</option><option value="q">q</option><option value="kg" selected>kg</option>
+            <option value="hg">hg</option><option value="dag">dag</option><option value="g">g</option>
+            <option value="dg">dg</option><option value="cg">cg</option><option value="mg">mg</option>
+          </select>
+        </div>
+        <div id="m-results" style="margin-top:10px"></div>
+      </div>
+      <div class="conv-box">
+        <h4>📊 Tabella</h4>
+        <div class="conv-table-wrap">
+        <table class="conv-table">
+          <tr><th>Unità</th><th>Simbolo</th><th>= ? grammi</th></tr>
+          <tr><td>Tonnellata</td><td>t</td><td>1 000 000</td></tr>
+          <tr><td>Quintale</td><td>q</td><td>100 000</td></tr>
+          <tr><td>Chilogrammo</td><td>kg</td><td>1 000</td></tr>
+          <tr><td>Ettogrammo</td><td>hg</td><td>100</td></tr>
+          <tr><td>Decagrammo</td><td>dag</td><td>10</td></tr>
+          <tr><td>Grammo</td><td>g</td><td>1</td></tr>
+          <tr><td>Decigrammo</td><td>dg</td><td>0,1</td></tr>
+          <tr><td>Centigrammo</td><td>cg</td><td>0,01</td></tr>
+          <tr><td>Milligrammo</td><td>mg</td><td>0,001</td></tr>
+        </table>
+        </div>
+        <div style="margin-top:10px;padding:9px;background:#FFF8E7;border-radius:9px;font-size:.86rem;font-weight:700;color:#92400E">
+          💡 Ogni gradino → destra ÷10, sinistra ×10
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- VOLUME -->
+  <div id="conv-vol" class="conv-panel">
+    <div class="conv-grid">
+      <div class="conv-box">
+        <h4>💧 Converti volume</h4>
+        <div class="conv-row">
+          <input class="conv-inp" id="v-val" type="number" placeholder="0" oninput="convVol()" min="0" style="flex:1">
+          <select id="v-from" onchange="convVol()" style="padding:7px 8px;border:2px solid #CBD5E1;border-radius:9px;font-family:'Fredoka One',cursive;font-size:.92rem;background:#fff;color:var(--text)">
+            <option value="kl">kl</option><option value="hl">hl</option><option value="dal">dal</option>
+            <option value="l" selected>l</option><option value="dl">dl</option><option value="cl">cl</option><option value="ml">ml</option>
+          </select>
+        </div>
+        <div id="v-results" style="margin-top:10px"></div>
+      </div>
+      <div class="conv-box">
+        <h4>📊 Tabella</h4>
+        <div class="conv-table-wrap">
+        <table class="conv-table">
+          <tr><th>Unità</th><th>Simbolo</th><th>= ? litri</th></tr>
+          <tr><td>Chilolitro</td><td>kl</td><td>1 000</td></tr>
+          <tr><td>Ettolitro</td><td>hl</td><td>100</td></tr>
+          <tr><td>Decalitro</td><td>dal</td><td>10</td></tr>
+          <tr><td>Litro</td><td>l</td><td>1</td></tr>
+          <tr><td>Decilitro</td><td>dl</td><td>0,1</td></tr>
+          <tr><td>Centilitro</td><td>cl</td><td>0,01</td></tr>
+          <tr><td>Millilitro</td><td>ml</td><td>0,001</td></tr>
+        </table>
+        </div>
+        <div style="margin-top:10px;padding:9px;background:#FFF8E7;border-radius:9px;font-size:.86rem;font-weight:700;color:#92400E">
+          💡 Ogni gradino → destra ÷10, sinistra ×10
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- TEMPO -->
+  <div id="conv-time" class="conv-panel">
+    <div class="conv-grid">
+      <div class="conv-box">
+        <h4>⏱️ Converti tempo</h4>
+        <div class="conv-row">
+          <input class="conv-inp" id="t-val" type="number" placeholder="0" oninput="convTime()" min="0" style="flex:1">
+          <select id="t-from" onchange="convTime()" style="padding:7px 8px;border:2px solid #CBD5E1;border-radius:9px;font-family:'Fredoka One',cursive;font-size:.92rem;background:#fff;color:var(--text)">
+            <option value="sec">s</option><option value="min">min</option><option value="h" selected>h</option>
+            <option value="d">gg</option><option value="w">sett.</option><option value="mo">mesi</option><option value="y">anni</option>
+          </select>
+        </div>
+        <div id="t-results" style="margin-top:10px"></div>
+      </div>
+      <div class="conv-box">
+        <h4>📊 Relazioni principali</h4>
+        <div class="conv-table-wrap">
+        <table class="conv-table">
+          <tr><th>Da</th><th>A</th><th>× per</th></tr>
+          <tr><td>min</td><td>sec</td><td>60</td></tr>
+          <tr><td>ore</td><td>min</td><td>60</td></tr>
+          <tr><td>ore</td><td>sec</td><td>3 600</td></tr>
+          <tr><td>giorni</td><td>ore</td><td>24</td></tr>
+          <tr><td>settimane</td><td>giorni</td><td>7</td></tr>
+          <tr><td>mesi</td><td>giorni</td><td>≈30</td></tr>
+          <tr><td>anni</td><td>giorni</td><td>365</td></tr>
+          <tr><td>anni</td><td>mesi</td><td>12</td></tr>
+        </table>
+        </div>
+        <div style="margin-top:10px;padding:9px;background:#FFF8E7;border-radius:9px;font-size:.86rem;font-weight:700;color:#92400E">
+          💡 Il tempo non è decimale: 1h = 60 min, non 100!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div><!-- /pg-conv -->
+
+<script>
+/* ══ NAVIGATION ══ */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active')});
+  document.getElementById(id).classList.add('active');
+  var idx=['pg-op','pg-conv'].indexOf(id);
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+}
+function selConv(cat){
+  document.querySelectorAll('.conv-panel').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.conv-tab').forEach(function(t){t.classList.remove('sel')});
+  document.getElementById('conv-'+cat).classList.add('active');
+  document.querySelectorAll('.conv-tab')[['dist','mass','vol','time'].indexOf(cat)].classList.add('sel');
+}
+
+/* ══ CONVERSIONI ══ */
+var DIST={km:1000,hm:100,dam:10,m:1,dm:.1,cm:.01,mm:.001};
+function convDist(){
+  var v=parseFloat(document.getElementById('d-val').value),from=document.getElementById('d-from').value;
+  if(isNaN(v)||v<0){document.getElementById('d-results').innerHTML='';return}
+  var meters=v*DIST[from],html='';
+  Object.keys(DIST).forEach(function(u){
+    if(u===from)return;
+    var res=meters/DIST[u];
+    html+='<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #E2E8F0">'
+      +'<span style="font-family:\'Fredoka One\',cursive;color:var(--purple)">'+u+'</span>'
+      +'<b>'+res.toLocaleString('it-IT',{maximumFractionDigits:6})+'</b></div>';
+  });
+  document.getElementById('d-results').innerHTML=html;
+}
+var MASS={t:1e6,q:1e5,kg:1000,hg:100,dag:10,g:1,dg:.1,cg:.01,mg:.001};
+function convMass(){
+  var v=parseFloat(document.getElementById('m-val').value),from=document.getElementById('m-from').value;
+  if(isNaN(v)||v<0){document.getElementById('m-results').innerHTML='';return}
+  var g=v*MASS[from],html='';
+  Object.keys(MASS).forEach(function(u){
+    if(u===from)return;
+    html+='<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #E2E8F0">'
+      +'<span style="font-family:\'Fredoka One\',cursive;color:var(--purple)">'+u+'</span>'
+      +'<b>'+(g/MASS[u]).toLocaleString('it-IT',{maximumFractionDigits:6})+'</b></div>';
+  });
+  document.getElementById('m-results').innerHTML=html;
+}
+var VOL={kl:1000,hl:100,dal:10,l:1,dl:.1,cl:.01,ml:.001};
+function convVol(){
+  var v=parseFloat(document.getElementById('v-val').value),from=document.getElementById('v-from').value;
+  if(isNaN(v)||v<0){document.getElementById('v-results').innerHTML='';return}
+  var l=v*VOL[from],html='';
+  Object.keys(VOL).forEach(function(u){
+    if(u===from)return;
+    html+='<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #E2E8F0">'
+      +'<span style="font-family:\'Fredoka One\',cursive;color:var(--purple)">'+u+'</span>'
+      +'<b>'+(l/VOL[u]).toLocaleString('it-IT',{maximumFractionDigits:6})+'</b></div>';
+  });
+  document.getElementById('v-results').innerHTML=html;
+}
+var TIME_S={sec:1,min:60,h:3600,d:86400,w:604800,mo:2592000,y:31536000};
+var TIME_N={sec:'secondi',min:'minuti',h:'ore',d:'giorni',w:'settimane',mo:'mesi',y:'anni'};
+function convTime(){
+  var v=parseFloat(document.getElementById('t-val').value),from=document.getElementById('t-from').value;
+  if(isNaN(v)||v<0){document.getElementById('t-results').innerHTML='';return}
+  var s=v*TIME_S[from],html='';
+  Object.keys(TIME_S).forEach(function(u){
+    if(u===from)return;
+    html+='<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #E2E8F0">'
+      +'<span style="font-family:\'Fredoka One\',cursive;color:var(--purple)">'+TIME_N[u]+'</span>'
+      +'<b>'+(s/TIME_S[u]).toLocaleString('it-IT',{maximumFractionDigits:4})+'</b></div>';
+  });
+  document.getElementById('t-results').innerHTML=html;
+}
+
+/* ══ STATE ══ */
+var method='it', op='add';
+var n1,n2;
+// dec1, dec2: number of decimal places for each operand (may differ)
+var dec1=0,dec2=0,decPlaces=0; // decPlaces = max(dec1,dec2)
+var steps=[],currentStep=0;
+var carryPhase=false,mulCarryPhase=false;
+// hint system: unlock after HINT_AFTER wrong attempts on current step
+var wrongCount=0;
+var HINT_AFTER=2;
+
+var METHOD_INFO={
+  it:{add:'🇮🇹 <b>Italiano:</b> parte dalle unità (destra). Riporto <b>sopra</b> in rosso.',
+      sub:'🇮🇹 <b>Italiano:</b> parte dalle unità. Prestito: il segno <b>−1</b> sopra.',
+      mul:'🇮🇹 <b>Italiano:</b> righe parziali spostate, riporti sopra in rosso.',
+      div:'🇮🇹 <b>Italiano:</b> quoziente a destra separato da barra verticale.'},
+  ch:{add:'🇨🇭 <b>Svizzero:</b> come italiano, riporto <b>sotto</b> in blu.',
+      sub:'🇨🇭 <b>Svizzero:</b> prestito <b>sotto</b> la linea del risultato.',
+      mul:'🇨🇭 <b>Svizzero:</b> righe parziali, riporti sotto in blu.',
+      div:'🇨🇭 <b>Svizzero (Glocken):</b> divisore e quoziente in casella a destra.'}
+};
+
+function selMethod(m){
+  method=m;
+  ['it','ch'].forEach(function(x){document.getElementById('m-'+x).classList.remove('selected')});
+  document.getElementById('m-'+m).classList.add('selected');
+  updateMethodInfo();
+}
+function selOp(o){
+  op=o;
+  ['add','sub','mul','div'].forEach(function(x){document.getElementById('op-'+x).classList.remove('selected')});
+  document.getElementById('op-'+o).classList.add('selected');
+  var l1=document.getElementById('lbl1'),l2=document.getElementById('lbl2');
+  if(o==='div'){l1.textContent='Dividendo';l2.textContent='Divisore'}
+  else if(o==='mul'){l1.textContent='Primo fattore';l2.textContent='Secondo fattore'}
+  else{l1.textContent='Primo numero';l2.textContent='Secondo numero'}
+  // show/hide decimal flag
+  var dfw=document.getElementById('dec-flag-wrap');
+  dfw.style.display=(o==='add'||o==='sub')?'flex':'none';
+  updateMethodInfo();
+  generateRandom();
+}
+function updateMethodInfo(){document.getElementById('method-info').innerHTML=METHOD_INFO[method][op]}
+function onDecFlagChange(){
+  var on=document.getElementById('use-decimals').checked;
+  document.getElementById('dec-selectors').style.display=on?'flex':'none';
+  generateRandom();
+}
+
+function rnd(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function fmtNum(n,d){
+  // format integer n as decimal with d decimal places, using comma
+  if(d===0)return String(n);
+  var s=String(n).padStart(d+1,'0');
+  return s.slice(0,-d)+','+s.slice(-d);
+}
+
+function generateRandom(){
+  if(op==='div'){
+    var d=rnd(2,9),q=rnd(10,99);
+    document.getElementById('num1').value=d*q;
+    document.getElementById('num2').value=d;
+    return;
+  }
+  if(op==='mul'){
+    document.getElementById('num1').value=rnd(100,999);
+    document.getElementById('num2').value=rnd(2,9);
+    return;
+  }
+  // add / sub
+  var useD=document.getElementById('use-decimals').checked;
+  if(!useD){
+    var a=rnd(100,999),b=rnd(100,999);
+    if(op==='sub'&&a<b){var t=a;a=b;b=t;}
+    document.getElementById('num1').value=a;
+    document.getElementById('num2').value=b;
+    return;
+  }
+  // with decimals — possibly different decimal counts
+  var d1=parseInt(document.getElementById('dec1').value)||2;
+  var d2=parseInt(document.getElementById('dec2').value)||1;
+  var f1=Math.pow(10,d1),f2=Math.pow(10,d2);
+  // generate integers in the range 100..999 scaled
+  var a=rnd(100*f1,(999*f1)+f1-1);
+  var b=rnd(10*f2,(300*f2)+f2-1);
+  if(op==='sub'){
+    // ensure a >= b after normalisation
+    var dm=Math.max(d1,d2);
+    var fm=Math.pow(10,dm);
+    var ai=Math.round(a/f1*fm),bi=Math.round(b/f2*fm);
+    if(ai<bi){var t=a;a=b;b=t;var td=d1;d1=d2;d2=td;}
+    // recheck
+    ai=Math.round(a/f1*fm);bi=Math.round(b/f2*fm);
+    if(ai<bi){b=Math.round(bi/2/fm*f2);}// fallback: halve b
+  }
+  document.getElementById('num1').value=fmtNum(a,d1);
+  document.getElementById('num2').value=fmtNum(b,d2);
+}
+
+function parseNum(s){
+  s=String(s).trim().replace(',','.');
+  var f=parseFloat(s);if(isNaN(f)||f<0)return null;
+  var parts=s.split('.');
+  return{value:f,dec:parts.length>1?parts[1].length:0,str:s.replace('.',',')};
+}
+function showErr(msg){var e=document.getElementById('error-msg');e.textContent=msg;e.style.display='block'}
+
+function startExercise(){
+  document.getElementById('error-msg').style.display='none';
+  var p1=parseNum(document.getElementById('num1').value);
+  var p2=parseNum(document.getElementById('num2').value);
+  if(!p1||!p2){showErr('❌ Inserisci due numeri validi!');return}
+  if(op==='sub'&&p1.value<p2.value){showErr('⚠️ Il primo numero deve essere ≥ del secondo!');return}
+  if(op==='div'){
+    if(p2.value===0){showErr('❌ Non si può dividere per zero!');return}
+    if(!Number.isInteger(p1.value)||!Number.isInteger(p2.value)){showErr('⚠️ Solo interi per la divisione!');return}
+    if(p1.value%p2.value!==0){showErr('⚠️ Scegli numeri con resto 0!');return}
+  }
+  n1=p1;n2=p2;
+  dec1=p1.dec;dec2=p2.dec;
+  decPlaces=(op==='div')?0:Math.max(dec1,dec2);
+  steps=[];currentStep=0;carryPhase=false;mulCarryPhase=false;
+  wrongCount=0;
+  resetHintBtn();
+
+  var f=Math.pow(10,decPlaces);
+  var i1=Math.round(p1.value*f),i2=Math.round(p2.value*f);
+  if(op==='add')      buildAdd(i1,i2,p1.dec,p2.dec);
+  else if(op==='sub') buildSub(i1,i2,p1.dec,p2.dec);
+  else if(op==='mul') buildMul(i1,i2);
+  else                buildDiv(Math.round(p1.value),Math.round(p2.value));
+
+  document.getElementById('setup-card').classList.remove('active');
+  var oa=document.getElementById('operation-area');
+  oa.style.display='block';oa.classList.add('active');
+  document.getElementById('success-banner').style.display='none';
+  document.getElementById('action-btns').style.display='-webkit-flex';
+  document.getElementById('action-btns').style.display='flex';
+  document.getElementById('op-method-tag').textContent=method==='it'?'🇮🇹 Italiano':'🇨🇭 Svizzero';
+
+  if(op==='div') method==='ch'?renderDivCH():renderDivIT();
+  else renderColumn();
+  updateProgress();setExpl(steps[0]?steps[0].explain:'');focusCurrent();
+}
+
+/* ══ HINT SYSTEM ══ */
+function resetHintBtn(){
+  wrongCount=0;
+  var btn=document.getElementById('hint-btn');
+  btn.disabled=true;
+  document.getElementById('hint-badge').textContent=HINT_AFTER;
+  btn.style.opacity='0.4';
+}
+function tickWrongCount(){
+  wrongCount++;
+  var remaining=Math.max(0,HINT_AFTER-wrongCount);
+  var btn=document.getElementById('hint-btn');
+  if(wrongCount>=HINT_AFTER){
+    btn.disabled=false;btn.style.opacity='1';
+    document.getElementById('hint-badge').textContent='!';
+    btn.style.borderColor='var(--red)';btn.style.color='var(--red)';
+  } else {
+    document.getElementById('hint-badge').textContent=remaining;
+  }
+}
+
+/* ══ BUILD STEPS ══ */
+/*
+  buildAdd / buildSub now receive the original decimal counts (od1, od2).
+  They pad the SHORTER number with trailing zeros to match decPlaces,
+  and track which columns are "zero-padded" so the table can show them greyed.
+  The meta now stores:
+    d1[], d2[]  — digit arrays (LSB first), length = totalCols
+    L           — number of digit columns
+    dec1, dec2  — original decimal counts
+    decPlaces   — max decimal count = L alignment offset
+    zeroPad1[], zeroPad2[] — boolean array, true if that column was added as zero
+*/
+function buildAdd(a,b,od1,od2){
+  // a and b are already scaled to decPlaces; od1,od2 are original decimal counts
+  var L=Math.max(String(a).length,String(b).length);
+  var sa=String(a).padStart(L,'0');
+  var sb=String(b).padStart(L,'0');
+  var d1=sa.split('').reverse();
+  var d2=sb.split('').reverse();
+  // zero-pad flags: columns 0..decPlaces-1 are decimal columns
+  // if od1 < decPlaces, then the first (decPlaces-od1) columns of d1 are added zeros
+  var zp1=[],zp2=[];
+  for(var i=0;i<L;i++){
+    zp1.push(i<(decPlaces-od1));
+    zp2.push(i<(decPlaces-od2));
+  }
+  steps.meta={op:'add',d1:d1,d2:d2,L:L,decPlaces:decPlaces,zp1:zp1,zp2:zp2};
+  var carry=0;
+  for(var i=0;i<=L;i++){
+    var a_=+(d1[i]||'0'),b_=+(d2[i]||'0');
+    var sum=a_+b_+carry,dig=sum%10,nc=Math.floor(sum/10);
+    if(i===L&&sum===0)break;
+    var cn=colName(i);
+    var exC=carry>0?' + riporto <span class="carry-badge">'+carry+'</span>':'';
+    var mkC=nc>0?', riporto <span class="carry-badge">'+nc+'</span>':'';
+    steps.push({col:i,answer:dig,carry:nc,prevCarry:carry,
+      explain:'<span class="step-num">'+(i+1)+'</span> <b>'+cn+'</b>: '+a_+'+'+b_+exC+' = <b>'+sum+'</b> → scrivo <b>'+dig+'</b>'+mkC+'.'});
+    carry=nc;
+  }
+}
+function buildSub(a,b,od1,od2){
+  var L=String(a).length;
+  var sa=String(a).padStart(L,'0');
+  var sb=String(b).padStart(L,'0');
+  var d1=sa.split('').reverse();
+  var d2=sb.split('').reverse();
+  var zp1=[],zp2=[];
+  for(var i=0;i<L;i++){
+    zp1.push(i<(decPlaces-od1));
+    zp2.push(i<(decPlaces-od2));
+  }
+  steps.meta={op:'sub',d1:d1,d2:d2,L:L,decPlaces:decPlaces,zp1:zp1,zp2:zp2};
+  var borrow=0;
+  for(var i=0;i<L;i++){
+    var raw=+(d1[i]||'0'),a_=raw-borrow,b_=+(d2[i]||'0');
+    var cn=colName(i),nb=a_<b_?1:0,dig=a_<b_?a_+10-b_:a_-b_;
+    var expl;
+    if(a_<b_)
+      expl='<span class="step-num">'+(i+1)+'</span> <b>'+cn+'</b>: '+a_+'<'+b_+' → prendo 10! '+(a_+10)+'−'+b_+'=<b>'+dig+'</b>. Segna <span class="carry-badge">−1</span> colonna succ.';
+    else
+      expl='<span class="step-num">'+(i+1)+'</span> <b>'+cn+'</b>: '+a_+(borrow?' (dopo prestito)':'')+'−'+b_+'=<b>'+dig+'</b>.';
+    steps.push({col:i,answer:dig,carry:nb,prevCarry:borrow,explain:expl});
+    borrow=nb;
+  }
+}
+function buildMul(a,b){
+  if(String(b).length>String(a).length){var t=a;a=b;b=t}
+  var d1=String(a).split('').reverse(),d2=String(b).split('').reverse();
+  steps.meta={op:'mul',d1:d1,d2:d2,a:a,b:b,partials:[],result:a*b};
+  var sIdx=0;
+  for(var j=0;j<d2.length;j++){
+    var mult=+d2[j],carry=0,partD=[];
+    for(var i=0;i<d1.length||carry>0;i++){
+      var top=+(d1[i]||'0'),prod=top*mult+carry,dig=prod%10,nc=Math.floor(prod/10);
+      partD.push(dig);
+      var exC=carry>0?' + riporto <span class="carry-badge">'+carry+'</span>':'';
+      var mkC=nc>0?', riporto <span class="carry-badge">'+nc+'</span>':'';
+      steps.push({type:'mul',row:j,col:i,answer:dig,carry:nc,
+        explain:'<span class="step-num">'+(++sIdx)+'</span> '+top+'×'+mult+exC+' = <b>'+prod+'</b> → <b>'+dig+'</b>'+mkC+'.'});
+      carry=nc;
+    }
+    steps.meta.partials.push(partD);
+  }
+  if(d2.length>1)steps.push({type:'mul_final',answer:a*b,
+    explain:'<span class="step-num">'+(++sIdx)+'</span> Somma parziali → <b>'+(a*b)+'</b>.'});
+  steps.meta.result=a*b;
+}
+function buildDiv(dividend,divisor){
+  var divStr=String(dividend);
+  steps.meta={op:'div',dividend:dividend,divisor:divisor,divStr:divStr,quotDigits:[]};
+  var rem=0,sIdx=0,qd=[];
+  for(var i=0;i<divStr.length;i++){
+    var prevRem=rem;
+    rem=rem*10+(+divStr[i]);
+    var q=Math.floor(rem/divisor),sub=q*divisor,newRem=rem-sub;
+    qd.push(q);
+    steps.push({type:'div',idx:i,digit:+divStr[i],prevRem:prevRem,rem:rem,q:q,sub:sub,newRem:newRem,
+      explain:'<span class="step-num">'+(++sIdx)+'</span> Abbasso <b>'+divStr[i]+'</b>'
+        +(prevRem>0?' (resto '+prevRem+' × 10 + '+divStr[i]+' = <b>'+rem+'</b>)':' → ho <b>'+rem+'</b>')
+        +'. Quante volte entra '+divisor+'? <b>'+q+'</b> ('+q+'×'+divisor+'='+sub+'). Resto: <b>'+newRem+'</b>.'
+    });
+    rem=newRem;
+  }
+  steps.meta.quotDigits=qd;steps.meta.quotient=Math.floor(dividend/divisor);
+}
+
+function colName(i){
+  if(decPlaces>0){
+    var dn=['decimi','centesimi','millesimi'],inp=['unità','decine','centinaia','migliaia'];
+    return i<decPlaces?(dn[i]||'10⁻'+(i+1)):(inp[i-decPlaces]||'10^'+(i-decPlaces));
+  }
+  return['unità','decine','centinaia','migliaia','decine di migliaia'][i]||'10^'+i;
+}
+
+/* ══ RENDER — ADD / SUB ══ */
+function renderColumn(){
+  var area=document.getElementById('col-area');
+  var m=steps.meta;
+  if(m.op==='mul'){renderMulTable(area);return}
+  var totalCols=m.L+(m.op==='add'?1:0);
+  var isCH=method==='ch';
+  var colsLR=[];for(var c=totalCols-1;c>=0;c--)colsLR.push(c);
+  var hasComma=decPlaces>0;
+
+  function buildCells(fn,sepFn){
+    var h='',ci=false;
+    for(var idx=0;idx<colsLR.length;idx++){
+      var cc=colsLR[idx];h+=fn(cc);
+      if(hasComma&&cc===decPlaces&&!ci){
+        h+=sepFn?sepFn():'<td class="comma-col">,</td>';ci=true;
+      }
+    }return h;
+  }
+  var bcc=isCH?'carry-inp ch':'carry-inp';
+  function carryCell(cc){
+    return '<td class="carry-row-cell"><input class="'+bcc+'" id="carry-inp-'+cc
+      +'" type="text" inputmode="numeric" maxlength="1"'
+      +' onkeydown="if(event.key===\'Enter\')checkStep()" autocomplete="off" disabled placeholder="·"></td>';
+  }
+  function digitCell(row,cc){
+    // row: 'd1' or 'd2'
+    var arr=m[row],zp=m['zp'+(row==='d1'?'1':'2')];
+    var val=arr[cc]!=null?arr[cc]:'';
+    var cls=val!==''&&zp&&zp[cc]?'class="zero-pad"':'';
+    return '<td '+cls+'>'+val+'</td>';
+  }
+  function sepTd(){return '<td class="comma-col">,</td>'}
+  function sepBorderTd(){return '<td class="comma-col" style="border-top:4px solid #1E293B">,</td>'}
+
+  var html='<div class="col-wrap"><div class="col-wrap-inner"><table class="col-table"><tbody>';
+  if(!isCH)html+='<tr><td class="op-col" style="font-size:.6rem;color:var(--red)">✏️</td>'
+    +buildCells(carryCell,function(){return '<td class="comma-col"></td>'})+'</tr>';
+  html+='<tr><td class="op-col"></td>'+buildCells(function(cc){return digitCell('d1',cc)},sepTd)+'</tr>';
+  var sym=m.op==='add'?'+':'−';
+  html+='<tr><td class="op-col">'+sym+'</td>'+buildCells(function(cc){return digitCell('d2',cc)},sepTd)+'</tr>';
+  html+='<tr class="sep"><td class="op-col" style="border-top:4px solid #1E293B"></td>'
+    +buildCells(function(cc){return '<td style="border-top:4px solid #1E293B"></td>'},sepBorderTd)+'</tr>';
+  html+='<tr><td class="op-col"></td>'+buildCells(function(cc){
+    return '<td><input class="col-inp" id="inp-'+cc+'" type="text" inputmode="numeric" maxlength="1"'
+      +' onkeydown="if(event.key===\'Enter\')checkStep()" autocomplete="off"></td>';
+  },sepTd)+'</tr>';
+  if(isCH)html+='<tr><td class="op-col" style="font-size:.6rem;color:#3B82F6">✏️</td>'
+    +buildCells(carryCell,function(){return '<td class="comma-col"></td>'})+'</tr>';
+  html+='</tbody></table></div></div>';
+  area.innerHTML=html;
+  updateColStates();
+}
+
+function updateColStates(){
+  var m=steps.meta;
+  var totalCols=m.L+(m.op==='add'?1:0);
+  var bcc=method==='ch'?'carry-inp ch':'carry-inp';
+  for(var c=0;c<totalCols;c++){
+    var inp=document.getElementById('inp-'+c);if(!inp)continue;
+    inp.className='col-inp';
+    var isDone=steps.slice(0,currentStep).some(function(s){return s.col===c});
+    var isCur=!carryPhase&&steps[currentStep]&&steps[currentStep].col===c;
+    if(isCur){inp.disabled=false;inp.classList.add('active')}
+    else if(isDone){inp.disabled=true;inp.classList.add('done')}
+    else inp.disabled=true;
+  }
+  for(var c=0;c<totalCols;c++){
+    var ci=document.getElementById('carry-inp-'+c);if(!ci)continue;
+    var prodStep=null;
+    for(var si=0;si<steps.length;si++){if(steps[si].carry>0&&steps[si].col+1===c){prodStep=steps[si];break}}
+    var prodDone=prodStep&&steps.slice(0,currentStep).some(function(s){return s.col===prodStep.col});
+    var isCurCarry=carryPhase&&steps[currentStep-1]&&steps[currentStep-1].col+1===c;
+    if(isCurCarry){ci.className=bcc+' active';ci.disabled=false;if(!ci.value)ci.value='';}
+    else if(prodDone){ci.className=bcc+' done';ci.disabled=true;ci.value=op==='add'?String(prodStep.carry):'1';}
+    else{ci.className=bcc;ci.disabled=true;ci.value='';ci.placeholder='·';}
+  }
+}
+
+/* ══ RENDER — MUL ══ */
+function renderMulTable(area){
+  var m=steps.meta,d1=m.d1,d2=m.d2,rStr=String(m.result);
+  var tableW=rStr.length+1,isCH=method==='ch',bcc=isCH?'carry-inp ch':'carry-inp';
+  function pad(n){var s='';for(var i=0;i<n;i++)s+='<td></td>';return s}
+  function sepRow(){var s='<tr class="sep">';for(var i=0;i<=tableW;i++)s+='<td style="border-top:4px solid #1E293B"></td>';return s+'</tr>'}
+  var html='<div class="col-wrap"><div class="col-wrap-inner"><table class="col-table"><tbody>';
+  html+='<tr><td class="op-col"></td>'+pad(tableW-d1.length);
+  for(var i=d1.length-1;i>=0;i--)html+='<td>'+d1[i]+'</td>';
+  html+='</tr><tr><td class="op-col">×</td>'+pad(tableW-d2.length);
+  for(var i=d2.length-1;i>=0;i--)html+='<td>'+d2[i]+'</td>';
+  html+='</tr>'+sepRow();
+  for(var j=0;j<d2.length;j++){
+    var pd=m.partials[j],rowLen=pd.length+j;
+    var crHtml='<tr><td class="op-col" style="font-size:.6rem;color:'+(isCH?'#3B82F6':'var(--red)')+'">✏️</td>'+pad(tableW-rowLen);
+    for(var i=pd.length-1;i>=0;i--)
+      crHtml+='<td class="carry-row-cell"><input class="'+bcc+'" id="mul-carry-'+j+'-'+i
+        +'" type="text" inputmode="numeric" maxlength="1" onkeydown="if(event.key===\'Enter\')checkStep()" autocomplete="off" disabled placeholder="·"></td>';
+    for(var i=0;i<j;i++)crHtml+='<td></td>';
+    crHtml+='</tr>';
+    var dRow='<tr><td class="op-col"></td>'+pad(tableW-rowLen);
+    for(var i=pd.length-1;i>=0;i--)
+      dRow+='<td><input class="col-inp" id="mul-inp-'+j+'-'+i
+        +'" type="text" inputmode="numeric" maxlength="1" onkeydown="if(event.key===\'Enter\')checkStep()" autocomplete="off"></td>';
+    for(var i=0;i<j;i++)dRow+='<td></td>';
+    dRow+='</tr>';
+    if(!isCH)html+=crHtml;html+=dRow;if(isCH)html+=crHtml;
+  }
+  if(d2.length>1){
+    html+=sepRow()+'<tr><td class="op-col"></td>'+pad(tableW-rStr.length);
+    for(var i=0;i<rStr.length;i++)
+      html+='<td><input class="col-inp" id="mul-res-'+i
+        +'" type="text" inputmode="numeric" maxlength="1" onkeydown="if(event.key===\'Enter\')checkStep()" autocomplete="off"></td>';
+    html+='</tr>';
+  }
+  html+='</tbody></table></div></div>';
+  area.innerHTML=html;updateMulStates();
+}
+function updateMulStates(){
+  var els=document.querySelectorAll('.col-inp');
+  for(var i=0;i<els.length;i++){els[i].disabled=true;els[i].classList.remove('active')}
+  var bcc=method==='ch'?'carry-inp ch':'carry-inp';
+  var carries=document.querySelectorAll('[id^="mul-carry-"]');
+  for(var i=0;i<carries.length;i++){carries[i].className=bcc;carries[i].disabled=true;carries[i].value='';carries[i].placeholder='·'}
+  var s=steps[currentStep];if(!s)return;
+  if(s.type==='mul_final'){
+    var rStr=String(steps.meta.result);
+    for(var i=0;i<rStr.length;i++){var inp=document.getElementById('mul-res-'+i);if(inp){inp.disabled=false;inp.classList.add('active')}}
+    var r0=document.getElementById('mul-res-0');if(r0)r0.focus();return;
+  }
+  if(s.type!=='mul')return;
+  for(var si=0;si<steps.length;si++){
+    var st=steps[si];
+    if(st.type==='mul'&&st.carry>0&&si<currentStep){
+      var ci=document.getElementById('mul-carry-'+st.row+'-'+(st.col+1));
+      if(ci){ci.className=bcc+' done';ci.disabled=true;ci.value=String(st.carry)}
+    }
+  }
+  if(mulCarryPhase){
+    var prev=steps[currentStep-1];
+    if(prev&&prev.type==='mul'){
+      var ci=document.getElementById('mul-carry-'+prev.row+'-'+(prev.col+1));
+      if(ci){ci.className=bcc+' active';ci.disabled=false;ci.value='';setTimeout(function(){ci.focus()},80)}
+    }
+  } else {
+    var inp=document.getElementById('mul-inp-'+s.row+'-'+s.col);
+    if(inp){inp.disabled=false;inp.classList.add('active');inp.focus()}
+  }
+}
+
+/* ══ RENDER — DIV ══
+   Layout:
+     LEFT side: dividend row + sub-area
+     |  separator
+     RIGHT: divisor label + bar + quotient inputs
+
+   sub-area rows are DOM-built with exact pixel widths so every digit
+   aligns perfectly with the dividend digits above.
+
+   Each step shows:
+     • [rem]  — current working number, in orange, right-aligned to col idx
+     • − [sub] — what we subtract, right-aligned to col idx
+     • ─────── horizontal rule
+     • [newRem] — remainder, right-aligned to col idx
+     • ↓ [nextDigit] — bring-down indicator at col idx+1, persists until answered
+*/
+var CELL=52;
+
+function renderDivIT(){
+  var m=steps.meta,area=document.getElementById('col-area');
+  var n=m.divStr.length,qLen=m.quotDigits.length;
+  var totalW=n*CELL;
+  var html='<div style="display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:16px 0;overflow-x:auto">'
+    +'<div style="display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start">'
+    +'<div>'
+    +'<div class="dv-row" id="div-dividend-row">';
+  for(var i=0;i<n;i++)html+='<div class="dv-cell" id="div-d-'+i+'">'+m.divStr[i]+'</div>';
+  html+='</div>'
+    +'<div id="div-sub-area" style="width:'+totalW+'px;position:relative"></div>'
+    +'</div>'
+    +'<div style="width:5px;background:#1E293B;-webkit-align-self:stretch;align-self:stretch;margin:0 3px;min-height:'+CELL+'px"></div>'
+    +'<div style="padding-left:6px">'
+    +'<div style="font-family:\'Fredoka One\',cursive;font-size:1.3rem;color:var(--purple);padding-bottom:3px">'+m.divisor+'</div>'
+    +'<div style="border-bottom:4px solid #1E293B;width:'+(qLen*CELL)+'px;margin-bottom:5px"></div>'
+    +'<div style="display:-webkit-flex;display:flex;gap:4px" id="div-quot-row">';
+  for(var i=0;i<qLen;i++)
+    html+='<input class="div-inp" id="div-q-'+i+'" type="text" inputmode="numeric" maxlength="1"'
+      +' onkeydown="if(event.key===\'Enter\')checkStep()" autocomplete="off">';
+  html+='</div></div></div></div>';
+  area.innerHTML=html;syncDivHighlight();
+}
+
+function renderDivCH(){
+  var m=steps.meta,area=document.getElementById('col-area');
+  var n=m.divStr.length,qLen=m.quotDigits.length;
+  var totalW=n*CELL;
+  var html='<div style="display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;margin:16px 0;overflow-x:auto">'
+    +'<div style="display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start">'
+    +'<div style="border-right:5px solid #1E293B;padding-right:4px">'
+    +'<div class="dv-row" id="div-dividend-row">';
+  for(var i=0;i<n;i++)html+='<div class="dv-cell" id="div-d-'+i+'">'+m.divStr[i]+'</div>';
+  html+='</div>'
+    +'<div id="div-sub-area" style="width:'+totalW+'px;position:relative"></div>'
+    +'</div>'
+    +'<div style="padding-left:8px">'
+    +'<div style="border:4px solid #1E293B;padding:3px 12px;font-family:\'Fredoka One\',cursive;font-size:1.3rem;color:var(--purple);min-width:'+(qLen*CELL)+'px;text-align:center">'+m.divisor+'</div>'
+    +'<div style="border:4px solid #1E293B;border-top:none;padding:4px 5px;min-width:'+(qLen*CELL)+'px;display:-webkit-flex;display:flex;gap:4px;-webkit-justify-content:center;justify-content:center" id="div-quot-row">';
+  for(var i=0;i<qLen;i++)
+    html+='<input class="div-inp" id="div-q-'+i+'" type="text" inputmode="numeric" maxlength="1"'
+      +' onkeydown="if(event.key===\'Enter\')checkStep()" autocomplete="off">';
+  html+='</div></div></div></div>';
+  area.innerHTML=html;syncDivHighlight();
+}
+
+function syncDivHighlight(){
+  var m=steps.meta;
+  for(var i=0;i<m.divStr.length;i++){var e=document.getElementById('div-d-'+i);if(e)e.classList.remove('hl')}
+  if(currentStep<steps.length){var e=document.getElementById('div-d-'+steps[currentStep].idx);if(e)e.classList.add('hl')}
+  for(var i=0;i<steps.length;i++){
+    var inp=document.getElementById('div-q-'+i);if(!inp)continue;
+    inp.className='div-inp';
+    if(i<currentStep){inp.disabled=true;inp.classList.add('done')}
+    else if(i===currentStep){inp.disabled=false;inp.classList.add('active');inp.focus()}
+    else inp.disabled=true;
+  }
+}
+
+/*
+  appendDivSubLine — builds one subtraction block.
+
+  Structure:
+    • Row A: the current rem (orange), right-aligned to column idx
+    • Row B: minus sign + sub (dark), right-aligned to idx
+    • Separator line
+    • Row C: newRem (purple), right-aligned to idx
+    • bring-down row: shows next dividend digit at col idx+1 (orange, animated)
+      This row gets class "dv-bring-row" so we can remove it on the next step.
+
+  All rows use flex with a fixed container width = CELL*(idx+1) + OP_W so the
+  rightmost cell always lands exactly under dividend digit at column idx.
+*/
+function appendDivSubLine(s){
+  var area=document.getElementById('div-sub-area');if(!area)return;
+  var m=steps.meta;
+  var OP_W=30; // width of the minus-sign column
+  var rightW=(s.idx+1)*CELL; // width of the digit zone, no OP_W for rem/result rows
+
+  // Remove previous bring-down row
+  var ob=area.querySelector('.dv-bring-row');
+  if(ob)ob.parentNode.removeChild(ob);
+
+  // Helper: create a flex row of dv-cells right-aligned inside a container of width W
+  function makeDigitRow(str,color){
+    var wrap=document.createElement('div');
+    wrap.style.cssText='display:-webkit-flex;display:flex;width:'+rightW+'px;'
+      +'-webkit-justify-content:flex-end;justify-content:flex-end;';
+    for(var ci=0;ci<str.length;ci++){
+      var cell=document.createElement('div');
+      cell.style.cssText='width:'+CELL+'px;height:'+CELL+'px;line-height:'+CELL+'px;'
+        +'text-align:center;font-family:"Fredoka One",cursive;font-size:1.7rem;'
+        +'color:'+color+';-webkit-flex-shrink:0;flex-shrink:0;';
+      cell.textContent=str[ci];
+      wrap.appendChild(cell);
+    }
+    return wrap;
+  }
+
+  // Helper: subtraction row (minus sign + digits)
+  function makeSubRow(str){
+    var wrap=document.createElement('div');
+    wrap.style.cssText='display:-webkit-flex;display:flex;'
+      +'-webkit-align-items:center;align-items:center;'
+      +'width:'+(rightW+OP_W)+'px;';
+    // minus sign, right-aligned within OP_W
+    var op=document.createElement('div');
+    op.style.cssText='width:'+OP_W+'px;text-align:right;padding-right:5px;'
+      +'font-family:"Fredoka One",cursive;font-size:1.6rem;color:var(--red);'
+      +'-webkit-flex-shrink:0;flex-shrink:0;';
+    op.textContent='−';
+    wrap.appendChild(op);
+    // digits
+    for(var ci=0;ci<str.length;ci++){
+      // left spacer: we need (idx+1) cells total, str takes str.length from the right
+      // Actually build right-aligned using a spacer flex div
+    }
+    // Better: use a flex container for digits, right-aligned inside rightW
+    var digitZone=document.createElement('div');
+    digitZone.style.cssText='display:-webkit-flex;display:flex;width:'+rightW+'px;'
+      +'-webkit-justify-content:flex-end;justify-content:flex-end;';
+    for(var ci=0;ci<str.length;ci++){
+      var cell=document.createElement('div');
+      cell.style.cssText='width:'+CELL+'px;height:'+CELL+'px;line-height:'+CELL+'px;'
+        +'text-align:center;font-family:"Fredoka One",cursive;font-size:1.7rem;'
+        +'color:#1E293B;-webkit-flex-shrink:0;flex-shrink:0;';
+      cell.textContent=str[ci];
+      digitZone.appendChild(cell);
+    }
+    wrap.appendChild(digitZone);
+    return wrap;
+  }
+
+  // Helper: horizontal line spanning from OP_W to rightW
+  function makeLine(){
+    var wrap=document.createElement('div');
+    wrap.style.cssText='display:-webkit-flex;display:flex;width:'+(rightW+OP_W)+'px;'
+      +'-webkit-justify-content:flex-end;justify-content:flex-end;';
+    var line=document.createElement('div');
+    line.style.cssText='width:'+rightW+'px;height:3px;background:#1E293B;';
+    wrap.appendChild(line);
+    return wrap;
+  }
+
+  var remStr=String(s.rem);
+  var subStr=String(s.sub);
+  var newRemStr=s.newRem>0?String(s.newRem):'0';
+
+  // Only show rem row if the working number spans more than the digit being brought down
+  // (i.e. there was a previous non-zero remainder)
+  if(s.prevRem>0||s.rem>=10){
+    area.appendChild(makeDigitRow(remStr,'var(--orange)'));
+  }
+  area.appendChild(makeSubRow(subStr));
+  area.appendChild(makeLine());
+  area.appendChild(makeDigitRow(newRemStr,'var(--purple)'));
+
+  // Bring-down indicator for next digit
+  var nextIdx=s.idx+1;
+  if(nextIdx<m.divStr.length){
+    var bringRow=document.createElement('div');
+    bringRow.className='dv-bring-row';
+    bringRow.style.cssText='display:-webkit-flex;display:flex;'
+      +'width:'+((nextIdx+1)*CELL)+'px;'  // exactly to column nextIdx
+      +'-webkit-justify-content:flex-end;justify-content:flex-end;';
+    var bringCell=document.createElement('div');
+    bringCell.className='dv-cell bring';
+    bringCell.style.cssText='width:'+CELL+'px;height:'+CELL+'px;line-height:'+CELL+'px;'
+      +'text-align:center;-webkit-flex-shrink:0;flex-shrink:0;';
+    bringCell.textContent='↓'+m.divStr[nextIdx];
+    bringRow.appendChild(bringCell);
+    area.appendChild(bringRow);
+  }
+}
+
+/* ══ CHECK STEP ══ */
+function checkStep(){
+  if(currentStep>=steps.length)return;
+  var s=steps[currentStep];
+
+  // DIV
+  if(s.type==='div'){
+    var inp=document.getElementById('div-q-'+s.idx);if(!inp)return;
+    if(inp.value.trim()===String(s.q)){
+      inp.classList.remove('active','wrong');inp.classList.add('correct');inp.disabled=true;
+      appendDivSubLine(s);
+      currentStep++;updateProgress();resetHintBtn();
+      if(currentStep>=steps.length){finishOperation();return}
+      setExpl(steps[currentStep].explain);syncDivHighlight();
+    } else {wrongAnimEl(inp);tickWrongCount();}
+    return;
+  }
+
+  // MUL carry
+  if(s.type==='mul'&&mulCarryPhase){
+    var prev=steps[currentStep-1];if(!prev||prev.type!=='mul')return;
+    var ci=document.getElementById('mul-carry-'+prev.row+'-'+(prev.col+1));if(!ci)return;
+    if(ci.value.trim()===String(prev.carry)){
+      ci.classList.remove('active','wrong');ci.classList.add('correct');ci.disabled=true;
+      mulCarryPhase=false;resetHintBtn();setExpl(s.explain);updateMulStates();
+    } else {ci.classList.add('wrong');setTimeout(function(){ci.classList.remove('wrong')},500);ci.value='';ci.focus();
+      tickWrongCount();setExpl('❌ Il riporto è <b>'+prev.carry+'</b> — scrivilo.');}
+    return;
+  }
+
+  // MUL_FINAL
+  if(s.type==='mul_final'){
+    var rStr=String(s.answer),ok=true;
+    for(var i=0;i<rStr.length;i++){var inp=document.getElementById('mul-res-'+i);if(!inp||inp.value!==rStr[i]){ok=false;break}}
+    if(ok)finishOperation();else{setExpl('❌ Controlla la somma dei parziali!');tickWrongCount();}
+    return;
+  }
+
+  // MUL digit
+  if(s.type==='mul'){
+    var inp=document.getElementById('mul-inp-'+s.row+'-'+s.col);if(!inp)return;
+    if(inp.value.trim()===String(s.answer)){
+      inp.classList.remove('active','wrong');inp.classList.add('correct');inp.disabled=true;
+      currentStep++;updateProgress();resetHintBtn();
+      if(currentStep>=steps.length){finishOperation();return}
+      var next=steps[currentStep];
+      if(s.carry>0&&document.getElementById('mul-carry-'+s.row+'-'+(s.col+1))){
+        mulCarryPhase=true;
+        setExpl('✅ Bene! Ora scrivi il <b>riporto ('+s.carry+')</b> nella casellina piccola '+(method==='it'?'sopra':'sotto')+' 👆');
+        updateMulStates();
+      } else {mulCarryPhase=false;setExpl(next.explain);updateMulStates();}
+    } else {wrongAnimEl(inp);tickWrongCount();}
+    return;
+  }
+
+  // ADD/SUB carry
+  if(carryPhase){
+    var prev=steps[currentStep-1];
+    var ci=document.getElementById('carry-inp-'+(prev.col+1));if(!ci)return;
+    var expected=op==='add'?String(prev.carry):'1';
+    if(ci.value.trim()===expected){
+      ci.classList.remove('active','wrong');ci.classList.add('correct');ci.disabled=true;
+      carryPhase=false;resetHintBtn();
+      if(currentStep>=steps.length){finishOperation();return}
+      setExpl(steps[currentStep].explain);updateColStates();focusCurrent();
+    } else {ci.classList.add('wrong');setTimeout(function(){ci.classList.remove('wrong')},500);ci.value='';ci.focus();
+      tickWrongCount();
+      setExpl('❌ '+(op==='add'?'Il riporto è <b>'+prev.carry+'</b>':'Il segno di prestito è <b>1</b>')+' — scrivilo.');}
+    return;
+  }
+
+  // ADD/SUB digit
+  var inp=document.getElementById('inp-'+s.col);if(!inp)return;
+  if(inp.value.trim()===String(s.answer)){
+    inp.classList.remove('active','wrong');inp.classList.add('correct');inp.disabled=true;
+    currentStep++;updateProgress();resetHintBtn();
+    if(s.carry>0){
+      carryPhase=true;
+      var word=op==='add'?'riporto':'prestito',val=op==='add'?s.carry:1;
+      var pos=method==='it'?'sopra (riga rossa)':'sotto (riga blu)';
+      setExpl('✅ Ora scrivi il <b>'+word+' ('+val+')</b> nella casellina piccola '+pos+' della colonna successiva.');
+      updateColStates();focusCurrent();
+    } else {
+      carryPhase=false;
+      if(currentStep>=steps.length){finishOperation();return}
+      setExpl(steps[currentStep].explain);updateColStates();focusCurrent();
+    }
+  } else {wrongAnimEl(inp);tickWrongCount();}
+}
+
+function wrongAnimEl(el){
+  el.classList.add('wrong');setTimeout(function(){el.classList.remove('wrong')},500);
+  el.value='';el.focus();
+}
+
+/* ══ HINT ══ */
+function showHint(){
+  if(mulCarryPhase){
+    var prev=steps[currentStep-1];
+    setExpl('💡 Il riporto è <b style="color:var(--red);font-size:1.2rem">'+prev.carry+'</b> — scrivilo nella casellina piccola!');return;
+  }
+  if(carryPhase){
+    var prev=steps[currentStep-1];
+    var v=op==='add'?prev.carry:1;
+    setExpl('💡 Scrivi <b style="color:var(--red);font-size:1.2rem">'+v+'</b> nella casellina piccola!');return;
+  }
+  var s=steps[currentStep];if(!s)return;
+  var ans=s.answer!==undefined?s.answer:s.q;
+  setExpl('💡 <b>Risposta:</b> <span style="font-size:1.2rem;color:var(--green)"><b>'+ans+'</b></span>. '+s.explain);
+}
+
+/* ══ FINISH / UTILS ══ */
+function finishOperation(){
+  document.getElementById('action-btns').style.display='none';
+  document.getElementById('success-banner').style.display='block';
+  var res,sym;
+  if(op==='add'){res=n1.value+n2.value;sym='+'}
+  else if(op==='sub'){res=n1.value-n2.value;sym='−'}
+  else if(op==='mul'){res=n1.value*n2.value;sym='×'}
+  else{res=Math.floor(n1.value/n2.value);sym='÷'}
+  var resStr=decPlaces>0?res.toFixed(decPlaces).replace('.',','):String(Math.round(res));
+  document.getElementById('success-msg').innerHTML=n1.str+' '+sym+' '+n2.str+' = <b style="font-size:1.3rem">'+resStr+'</b> 🎊';
+  updateProgress(true);
+}
+function focusCurrent(){
+  setTimeout(function(){
+    if(mulCarryPhase){var prev=steps[currentStep-1];if(prev){var ci=document.getElementById('mul-carry-'+prev.row+'-'+(prev.col+1));if(ci&&!ci.disabled)ci.focus()}return;}
+    if(carryPhase){var prev=steps[currentStep-1];if(prev){var ci=document.getElementById('carry-inp-'+(prev.col+1));if(ci&&!ci.disabled)ci.focus()}return;}
+    var s=steps[currentStep];if(!s)return;
+    var el;
+    if(s.type==='div')el=document.getElementById('div-q-'+s.idx);
+    else if(s.type==='mul')el=document.getElementById('mul-inp-'+s.row+'-'+s.col);
+    else el=document.getElementById('inp-'+s.col);
+    if(el)el.focus();
+  },100);
+}
+function updateProgress(done){
+  var pct=done?100:Math.round(currentStep/steps.length*100);
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('plabel').textContent=done?'✅ Completato!':'Passo '+currentStep+' di '+steps.length;
+}
+function setExpl(html){
+  var el=document.getElementById('explanation');
+  el.style.opacity='0';el.style.webkitTransform='translateY(-4px)';el.style.transform='translateY(-4px)';
+  setTimeout(function(){el.innerHTML=html;el.style.opacity='1';el.style.webkitTransform='translateY(0)';el.style.transform='translateY(0)';},120);
+}
+function resetAll(){
+  document.getElementById('operation-area').style.display='none';
+  document.getElementById('operation-area').classList.remove('active');
+  document.getElementById('setup-card').classList.add('active');
+  document.getElementById('col-area').innerHTML='';
+  steps=[];currentStep=0;carryPhase=false;mulCarryPhase=false;
+  wrongCount=0;
+}
+
+// init
+selMethod('it');selOp('add');
+</script>
+</body>
+</html>
